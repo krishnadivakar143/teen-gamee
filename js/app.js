@@ -86,7 +86,7 @@
 
     const bar = document.getElementById("preloaderBarFill");
     const pct = document.getElementById("preloaderPercent");
-    const hex = document.getElementById("preloaderHex");
+    const logo = document.getElementById("preloaderLogo");
     const status = document.getElementById("preloaderStatus");
     const skipBtn = document.getElementById("preloaderSkip");
 
@@ -104,7 +104,10 @@
       finished = true;
       if (bar) bar.style.width = "100%";
       if (pct) pct.textContent = "100%";
-      if (hex) hex.style.strokeDashoffset = "0";
+      if (logo) {
+        logo.style.opacity = "1";
+        logo.style.transform = "scale(1)";
+      }
       if (status) status.textContent = "READY TO CREATE";
       preloader.classList.add("is-opening");
       document.body.classList.remove("is-locked");
@@ -123,7 +126,10 @@
       const rounded = Math.round(progress);
       if (bar) bar.style.width = rounded + "%";
       if (pct) pct.textContent = String(rounded).padStart(2, "0") + "%";
-      if (hex) hex.style.strokeDashoffset = String(230 - (230 * progress) / 100);
+      if (logo) {
+        logo.style.opacity = String(0.35 + (0.65 * progress) / 100);
+        logo.style.transform = `scale(${0.96 + (0.04 * progress) / 100})`;
+      }
       if (status) {
         if (progress > 72) status.textContent = "LAUNCHING 3D ARENA";
         else if (progress > 38) status.textContent = "LOADING CREATOR TRACKS";

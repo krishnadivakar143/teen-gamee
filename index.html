@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
 </head>
 <body>
   <!-- Lightweight Ambient Texture Overlay -->
@@ -31,12 +31,16 @@
     <div class="preloader-curtain preloader-top"></div>
     <div class="preloader-curtain preloader-bottom"></div>
     <div class="preloader-core">
-      <div class="preloader-glyph" aria-hidden="true">
-        <svg viewBox="0 0 80 80" width="76" height="76">
-          <polygon points="40,4 74,23 74,57 40,76 6,57 6,23" fill="none" stroke="rgba(56,240,255,0.22)" stroke-width="1.5" />
-          <polygon id="preloaderHex" points="40,4 74,23 74,57 40,76 6,57 6,23" fill="none" stroke="#38f0ff" stroke-width="2" stroke-dasharray="230" stroke-dashoffset="230" />
-          <path d="M40 19 L56 54 L40 46 L24 54 Z" fill="#38f0ff" opacity="0.9" />
-        </svg>
+      <div class="preloader-logo-box" aria-hidden="true">
+        <img
+          src="assets/gda-cusat-logo.jpg"
+          alt="GDA CUSAT logo"
+          class="preloader-logo-img"
+          id="preloaderLogo"
+          width="120"
+          height="80"
+          decoding="async"
+        />
       </div>
       <div class="preloader-brand">TEEN GAME JAM</div>
       <div class="preloader-meta">
@@ -50,12 +54,16 @@
 
   <!-- Floating Architectural Navigation -->
   <header class="site-header" id="siteHeader">
-    <a href="#home" class="brand-mark" data-cursor="HOME">
-      <span class="brand-icon" aria-hidden="true">
-        <svg viewBox="0 0 32 32" width="26" height="26">
-          <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" fill="none" stroke="#38f0ff" stroke-width="1.8" />
-          <path d="M16 8 L22.5 22 L16 18.6 L9.5 22 Z" fill="#38f0ff" />
-        </svg>
+    <a href="#home" class="brand-mark brand-mark-header" data-cursor="HOME" aria-label="GDA CUSAT — Teen Game Jam Home">
+      <span class="brand-logo-box">
+        <img
+          src="assets/gda-cusat-logo.jpg"
+          alt="GDA CUSAT logo"
+          class="brand-logo-img"
+          width="96"
+          height="60"
+          decoding="async"
+        />
       </span>
       <span class="brand-text">
         <strong>TEEN GAME JAM</strong>
@@ -433,10 +441,16 @@
 
                 <div class="pass-top">
                   <div class="pass-brand">
-                    <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
-                      <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" fill="none" stroke="#38f0ff" stroke-width="1.8" />
-                      <path d="M16 8 L22.5 22 L16 18.6 L9.5 22 Z" fill="#38f0ff" />
-                    </svg>
+                    <span class="pass-logo-box" aria-hidden="true">
+                      <img
+                        src="assets/gda-cusat-logo.jpg"
+                        alt="GDA CUSAT logo"
+                        class="pass-logo-img"
+                        width="48"
+                        height="32"
+                        decoding="async"
+                      />
+                    </span>
                     <span>TEEN GAME JAM</span>
                   </div>
                   <span class="pass-tier-badge" id="passBadge">CREATOR</span>
@@ -557,13 +571,18 @@
     <div class="container">
       <div class="footer-top">
         <div class="footer-col footer-brand-col">
-          <div class="brand-mark">
-            <span class="brand-icon" aria-hidden="true">
-              <svg viewBox="0 0 32 32" width="26" height="26">
-                <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" fill="none" stroke="#38f0ff" stroke-width="1.8" />
-                <path d="M16 8 L22.5 22 L16 18.6 L9.5 22 Z" fill="#38f0ff" />
-              </svg>
+          <div class="brand-mark brand-mark-footer">
+            <span class="footer-logo-box" aria-hidden="true">
+              <img
+                src="assets/gda-cusat-logo.jpg"
+                alt="GDA CUSAT logo"
+                class="footer-logo-img"
+                width="110"
+                height="52"
+                decoding="async"
+              />
             </span>
+            <span class="brand-divider" aria-hidden="true"></span>
             <span class="brand-text"><strong>TEEN GAME JAM</strong></span>
           </div>
           <p class="footer-desc">
