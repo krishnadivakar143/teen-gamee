@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teen Game Jam — Press Start. Create Legends.</title>
+  <meta name="description" content="Press start. Create legends. An interactive Teen Game Jam platform for young game designers, coders, artists, and storytellers." />
+  <meta name="theme-color" content="#030508" />
+
+  <!-- Preconnect Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Lightweight Ambient Texture Overlay -->
+  <div class="fx-grain" aria-hidden="true"></div>
+  <canvas id="spark-canvas" aria-hidden="true"></canvas>
+
+  <!-- Custom Targeting Cursor (Desktop Pointer Only) -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true">
+    <span class="cursor-label" id="cursorLabel"></span>
+  </div>
+
+  <!-- Cinematic Boot Preloader -->
+  <div class="preloader" id="preloader" aria-label="Loading Teen Game Jam">
+    <div class="preloader-curtain preloader-top"></div>
+    <div class="preloader-curtain preloader-bottom"></div>
+    <div class="preloader-core">
+      <div class="preloader-glyph" aria-hidden="true">
+        <svg viewBox="0 0 80 80" width="76" height="76">
+          <polygon points="40,4 74,23 74,57 40,76 6,57 6,23" fill="none" stroke="rgba(56,240,255,0.22)" stroke-width="1.5" />
+          <polygon id="preloaderHex" points="40,4 74,23 74,57 40,76 6,57 6,23" fill="none" stroke="#38f0ff" stroke-width="2" stroke-dasharray="230" stroke-dashoffset="230" />
+          <path d="M40 19 L56 54 L40 46 L24 54 Z" fill="#38f0ff" opacity="0.9" />
+        </svg>
+      </div>
+      <div class="preloader-brand">TEEN GAME JAM</div>
+      <div class="preloader-meta">
+        <span id="preloaderStatus">LOADING CREATOR ARENA</span>
+        <span id="preloaderPercent">00%</span>
+      </div>
+      <div class="preloader-bar"><span id="preloaderBarFill"></span></div>
+      <button type="button" class="preloader-skip" id="preloaderSkip">SKIP INTRO</button>
+    </div>
+  </div>
+
+  <!-- Floating Architectural Navigation -->
+  <header class="site-header" id="siteHeader">
+    <a href="#home" class="brand-mark" data-cursor="HOME">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26">
+          <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" fill="none" stroke="#38f0ff" stroke-width="1.8" />
+          <path d="M16 8 L22.5 22 L16 18.6 L9.5 22 Z" fill="#38f0ff" />
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>TEEN GAME JAM</strong>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+      <a href="#about" class="nav-link" data-section="about"><span>01</span>ABOUT</a>
+      <a href="#age-groups" class="nav-link" data-section="age-groups"><span>02</span>AGE GROUPS</a>
+      <a href="#events" class="nav-link" data-section="events"><span>03</span>DETAILS</a>
+      <a href="#schedule" class="nav-link" data-section="schedule"><span>04</span>PROGRAMME</a>
+      <a href="#register" class="nav-link" data-section="register"><span>05</span>REGISTER</a>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle Menu" aria-expanded="false" aria-controls="mobileDrawer">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Full-Screen Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <div class="mobile-drawer-bg" aria-hidden="true"></div>
+    <nav class="mobile-nav" aria-label="Mobile Navigation">
+      <a href="#home" class="mobile-nav-link"><span>00</span>HOME</a>
+      <a href="#about" class="mobile-nav-link"><span>01</span>ABOUT THE EVENT</a>
+      <a href="#age-groups" class="mobile-nav-link"><span>02</span>AGE GROUPS</a>
+      <a href="#events" class="mobile-nav-link"><span>03</span>EVENT DETAILS</a>
+      <a href="#schedule" class="mobile-nav-link"><span>04</span>PROGRAMME</a>
+      <a href="#register" class="mobile-nav-link"><span>05</span>REGISTRATION</a>
+    </nav>
+    <div class="mobile-drawer-foot">
+      <span>TEEN GAME JAM</span>
+      <span>PRESS START. CREATE LEGENDS.</span>
+    </div>
+  </div>
+
+  <!-- Vertical Scroll Progress Spine -->
+  <div class="scroll-spine" aria-hidden="true">
+    <div class="scroll-spine-track">
+      <div class="scroll-spine-fill" id="scrollSpineFill"></div>
+    </div>
+    <span class="scroll-spine-pct" id="scrollSpinePct">00</span>
+  </div>
+
+  <main id="smooth-content">
+    <!-- ================================================================
+         01. HOME / LANDING HERO — LIVE 3D WEBGL ARENA
+         ================================================================ -->
+    <section class="hero" id="home">
+      <canvas id="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-vignette" aria-hidden="true"></div>
+      <div class="hero-horizon-glow" aria-hidden="true"></div>
+
+      <!-- Subtle HUD Corner Signals -->
+      <div class="hero-hud hud-tl" aria-hidden="true">
+        <span class="status-dot"></span>
+        <span>TEEN GAME JAM</span>
+      </div>
+      <div class="hero-hud hud-tr" aria-hidden="true">
+        <span>DESIGN · CODE · ART · AUDIO</span>
+        <span class="hud-sub">CREATOR ARENA</span>
+      </div>
+
+      <div class="hero-inner">
+        <div class="hero-kicker">
+          <span class="kicker-line"></span>
+          <span>TEEN GAME JAM // INTERACTIVE CREATION EVENT</span>
+          <span class="kicker-line"></span>
+        </div>
+
+        <h1 class="hero-title hero-title-stack" aria-label="PRESS START. CREATE LEGENDS.">
+          <span class="hero-word hero-line-top">PRESS START.</span>
+          <span class="hero-word hero-word-accent hero-line-bottom">CREATE LEGENDS.</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Turn bold ideas into playable worlds. Collaborate with young designers, coders, artists, and storytellers to dream, build, and showcase original games.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#register" class="btn-chamfer btn-primary magnetic" data-cursor="JOIN">
+            <span class="btn-label">REGISTER NOW</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" />
+            </svg>
+          </a>
+          <a href="#events" class="btn-chamfer btn-ghost magnetic" data-cursor="EXPLORE">
+            <span class="btn-label">EXPLORE DETAILS</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Bottom Hero Controls -->
+      <div class="hero-bottom">
+        <div class="hero-signal-tag">
+          <span>INTERACTIVE 3D STAGE</span>
+          <span class="tag-sep">//</span>
+          <span>MOVE CURSOR TO ORBIT</span>
+        </div>
+        <a href="#about" class="scroll-cue" aria-label="Scroll to About section" data-cursor="SCROLL">
+          <span>SCROLL</span>
+          <span class="scroll-cue-line"></span>
+        </a>
+        <div class="hero-signal-tag hero-signal-right">
+          <span>DESIGN · BUILD · PLAYTEST</span>
+          <span class="tag-sep">//</span>
+          <span>SHOWCASE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kinetic Ticker Transition -->
+    <div class="ticker-band" aria-hidden="true">
+      <div class="ticker-track">
+        <div class="ticker-group">
+          <span>GAME DESIGN</span><i>✦</i>
+          <span>PLAYABLE PROTOTYPES</span><i>✦</i>
+          <span>PIXEL &amp; 3D ART</span><i>✦</i>
+          <span>PROGRAMMING</span><i>✦</i>
+          <span>SOUND &amp; MUSIC</span><i>✦</i>
+          <span>STORYTELLING</span><i>✦</i>
+          <span>TEAMWORK</span><i>✦</i>
+          <span>LIVE PLAYTESTING</span><i>✦</i>
+        </div>
+        <div class="ticker-group">
+          <span>GAME DESIGN</span><i>✦</i>
+          <span>PLAYABLE PROTOTYPES</span><i>✦</i>
+          <span>PIXEL &amp; 3D ART</span><i>✦</i>
+          <span>PROGRAMMING</span><i>✦</i>
+          <span>SOUND &amp; MUSIC</span><i>✦</i>
+          <span>STORYTELLING</span><i>✦</i>
+          <span>TEAMWORK</span><i>✦</i>
+          <span>LIVE PLAYTESTING</span><i>✦</i>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         02. ABOUT THE EVENT — EDITORIAL MANIFESTO & PARALLAX DOME
+         ================================================================ -->
+    <section class="section about-section" id="about">
+      <div class="section-watermark" aria-hidden="true">CREATE</div>
+
+      <div class="container">
+        <div class="section-index-row reveal-up">
+          <span class="idx-code">[ 01 // ABOUT THE EVENT ]</span>
+          <span class="idx-rule"></span>
+          <span class="idx-note">TEEN GAME JAM</span>
+        </div>
+
+        <!-- Scroll-Scrubbed Illuminated Statement -->
+        <h2 class="manifesto-statement" id="manifestoText">
+          Where imagination becomes playable. Team up with fellow teen creators, experiment fearlessly across art, code, design, and sound, and turn raw sparks into original games built from scratch.
+        </h2>
+
+        <!-- Asymmetric Editorial Split -->
+        <div class="about-grid">
+          <div class="about-visual-frame" data-parallax="0.14">
+            <div class="about-img-wrap" data-cursor="CREATE">
+              <img src="assets/arena-main.jpg" alt="Atmospheric dark futuristic game creation arena illuminated with electric blue lights" loading="lazy" decoding="async" />
+              <div class="about-img-overlay"></div>
+              <div class="frame-corner fc-tl" aria-hidden="true"></div>
+              <div class="frame-corner fc-br" aria-hidden="true"></div>
+              <div class="about-img-caption">
+                <span class="caption-tag">TEEN GAME JAM</span>
+                <strong>Immersive Game Creation Atmosphere</strong>
+              </div>
+            </div>
+            <!-- Floating Orbital Telemetry Badge -->
+            <div class="orbit-emblem" aria-hidden="true">
+              <svg viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(56,240,255,0.3)" stroke-dasharray="4 6" />
+                <circle cx="60" cy="60" r="36" fill="none" stroke="rgba(31,139,255,0.6)" />
+                <path id="orbitTextPath" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" fill="none" />
+                <text fill="#eef6ff" font-family="JetBrains Mono, monospace" font-size="8.1" letter-spacing="2.6">
+                  <textPath href="#orbitTextPath">PRESS START • CREATE LEGENDS • </textPath>
+                </text>
+              </svg>
+              <span class="orbit-center">★</span>
+            </div>
+          </div>
+
+          <div class="about-narrative">
+            <p class="about-lead reveal-up">
+              Teen Game Jam is built for young makers who don't just want to play games—they want to imagine the rules, craft the visuals, and share their own worlds.
+            </p>
+            <p class="about-copy reveal-up">
+              Whether you are sketching your very first level or tuning custom game physics, every discipline comes together here. Work solo or join forces with designers, programmers, artists, writers, and sound creators to ship something truly yours.
+            </p>
+
+            <div class="about-pillars">
+              <div class="pillar-row reveal-up">
+                <span class="pillar-num">I.</span>
+                <div>
+                  <h3>Imagine &amp; Design</h3>
+                  <p>Brainstorm inventive hooks, core mechanics, and unforgettable stories inspired by a shared jam theme.</p>
+                </div>
+              </div>
+              <div class="pillar-row reveal-up">
+                <span class="pillar-num">II.</span>
+                <div>
+                  <h3>Build Together</h3>
+                  <p>Combine code, pixel or 3D art, UI, and audio into a playable prototype using the tools you love.</p>
+                </div>
+              </div>
+              <div class="pillar-row reveal-up">
+                <span class="pillar-num">III.</span>
+                <div>
+                  <h3>Playtest &amp; Showcase</h3>
+                  <p>Share your finished build, gather real feedback from peers, and celebrate bold creative leaps.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Borderless Architectural Highlight Strip (Non-Fabricated Structure) -->
+        <div class="stat-horizon" aria-label="Game jam structure">
+          <div class="stat-item reveal-up">
+            <div class="stat-num"><span class="counter" data-target="4">0</span></div>
+            <div class="stat-label">CORE DISCIPLINES</div>
+          </div>
+          <div class="stat-slash" aria-hidden="true">/</div>
+          <div class="stat-item reveal-up">
+            <div class="stat-num"><span class="counter" data-target="3">0</span></div>
+            <div class="stat-label">PROGRAMME PHASES</div>
+          </div>
+          <div class="stat-slash" aria-hidden="true">/</div>
+          <div class="stat-item reveal-up">
+            <div class="stat-num"><span class="counter" data-target="4">0</span></div>
+            <div class="stat-label">AGE GROUP TIERS</div>
+          </div>
+          <div class="stat-slash" aria-hidden="true">/</div>
+          <div class="stat-item reveal-up">
+            <div class="stat-num">100<em>%</em></div>
+            <div class="stat-label">ORIGINAL BUILDS</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         03. AGE GROUPS — INTERACTIVE SLANTED MONOLITH ACCORDION
+         ================================================================ -->
+    <section class="section divisions-section" id="age-groups">
+      <div class="divisions-bg-grid" aria-hidden="true"></div>
+      <div class="container">
+        <div class="section-index-row reveal-up">
+          <span class="idx-code">[ 02 // AGE GROUPS ]</span>
+          <span class="idx-rule"></span>
+          <span class="idx-note">SELECT A GROUP TO EXPAND</span>
+        </div>
+
+        <div class="divisions-header reveal-up">
+          <h2 class="section-title">BUILT FOR<br /><span>YOUNG CREATORS.</span></h2>
+          <p class="section-sub">
+            Explore how age groups are organized so every creator builds, learns, and showcases alongside peers. Official eligibility details will be confirmed with event announcements.
+          </p>
+        </div>
+      </div>
+
+      <!-- Full-bleed interactive expanding monolith blades (populated via JS) -->
+      <div class="divisions-stage" id="divisionsStage" role="tablist" aria-label="Age groups"></div>
+    </section>
+
+    <!-- ================================================================
+         04. EVENT DETAILS — ASYMMETRIC TRACK EXPLORER & DOSSIER
+         ================================================================ -->
+    <section class="section events-section" id="events">
+      <div class="section-watermark watermark-alt" aria-hidden="true">TRACKS</div>
+
+      <div class="container">
+        <div class="section-index-row reveal-up">
+          <span class="idx-code">[ 03 // EVENT DETAILS ]</span>
+          <span class="idx-rule"></span>
+          <span class="idx-note">CLICK ANY TRACK FOR DETAILS</span>
+        </div>
+
+        <div class="events-header reveal-up">
+          <div>
+            <h2 class="section-title">CRAFT YOUR <span>GAME.</span></h2>
+            <p class="section-sub">Explore the core creative tracks that power a Teen Game Jam build—from gameplay systems and design to visual direction, audio, and showcase.</p>
+          </div>
+
+          <!-- Underline Filter Bar -->
+          <div class="filter-bar" id="eventFilters" role="tablist" aria-label="Filter tracks by discipline">
+            <button type="button" class="filter-btn active" data-filter="ALL" role="tab" aria-selected="true">ALL</button>
+            <button type="button" class="filter-btn" data-filter="DESIGN" role="tab" aria-selected="false">DESIGN</button>
+            <button type="button" class="filter-btn" data-filter="CODE" role="tab" aria-selected="false">CODE</button>
+            <button type="button" class="filter-btn" data-filter="ART & AUDIO" role="tab" aria-selected="false">ART &amp; AUDIO</button>
+            <button type="button" class="filter-btn" data-filter="SHOWCASE" role="tab" aria-selected="false">SHOWCASE</button>
+            <span class="filter-underline" id="filterUnderline" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <!-- Asymmetric Editorial Showcase -->
+        <div class="events-showcase" id="eventsShowcase"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         05. PROGRAMME & SCHEDULE — TEMPORAL PHASE TIMELINE
+         ================================================================ -->
+    <section class="section schedule-section" id="schedule">
+      <div class="container">
+        <div class="section-index-row reveal-up">
+          <span class="idx-code">[ 04 // PROGRAMME &amp; SCHEDULE ]</span>
+          <span class="idx-rule"></span>
+          <span class="idx-note">OFFICIAL DATES TO BE ANNOUNCED</span>
+        </div>
+
+        <div class="schedule-header reveal-up">
+          <h2 class="section-title">FROM SPARK<br /><span>TO SHOWCASE.</span></h2>
+          <p class="section-sub">Follow the three-phase jam flow from initial kickoff through hands-on building to final playable demos. Exact dates and timings will be shared when officially announced.</p>
+        </div>
+
+        <!-- Interactive Phase Switcher Rail -->
+        <div class="day-switcher" id="daySwitcher" role="tablist" aria-label="Select programme phase">
+          <button type="button" class="day-tab active" data-day="phase1" role="tab" aria-selected="true">
+            <span class="day-tab-code">PHASE 01 · KICKOFF</span>
+            <strong>IGNITION</strong>
+          </button>
+          <button type="button" class="day-tab" data-day="phase2" role="tab" aria-selected="false">
+            <span class="day-tab-code">PHASE 02 · CREATION</span>
+            <strong>BUILD SPRINT</strong>
+          </button>
+          <button type="button" class="day-tab" data-day="phase3" role="tab" aria-selected="false">
+            <span class="day-tab-code">PHASE 03 · FINALE</span>
+            <strong>SHOWCASE</strong>
+          </button>
+          <span class="day-indicator" id="dayIndicator" aria-hidden="true"></span>
+        </div>
+
+        <div class="schedule-theme-bar" id="scheduleThemeBar">
+          <span class="status-dot"></span>
+          <span id="scheduleThemeText">Theme reveal, brainstorming &amp; team formation — official dates to be announced.</span>
+        </div>
+
+        <!-- Scroll-Drawn Central Timeline Beam -->
+        <div class="timeline-wrapper">
+          <div class="timeline-beam" aria-hidden="true">
+            <div class="timeline-beam-fill" id="timelineBeamFill"></div>
+          </div>
+          <div class="timeline-list" id="timelineList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         06. REGISTRATION — INTERACTIVE 3D HOLOGRAPHIC CREATOR PASS
+         ================================================================ -->
+    <section class="section register-section" id="register">
+      <div class="register-glow" aria-hidden="true"></div>
+      <div class="container">
+        <div class="section-index-row reveal-up">
+          <span class="idx-code">[ 05 // REGISTRATION ]</span>
+          <span class="idx-rule"></span>
+          <span class="idx-note">INSTANT LOCAL PASS PREVIEW</span>
+        </div>
+
+        <div class="register-header reveal-up">
+          <h2 class="section-title">READY TO <span>CREATE?</span></h2>
+          <p class="section-sub">Complete your details below to register your interest and generate your interactive Teen Game Jam creator badge locally in your browser.</p>
+        </div>
+
+        <div class="register-grid">
+          <!-- Left: Live Interactive 3D-Tilt Holographic Pass -->
+          <div class="pass-stage">
+            <div class="pass-tilt-wrap" id="passTiltWrap">
+              <div class="holo-pass" id="holoPass">
+                <div class="holo-glare" id="holoGlare" aria-hidden="true"></div>
+                <div class="holo-border-trace" aria-hidden="true"></div>
+
+                <div class="pass-top">
+                  <div class="pass-brand">
+                    <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+                      <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" fill="none" stroke="#38f0ff" stroke-width="1.8" />
+                      <path d="M16 8 L22.5 22 L16 18.6 L9.5 22 Z" fill="#38f0ff" />
+                    </svg>
+                    <span>TEEN GAME JAM</span>
+                  </div>
+                  <span class="pass-tier-badge" id="passBadge">CREATOR</span>
+                </div>
+
+                <div class="pass-mid">
+                  <span class="pass-micro">CREATOR NAME</span>
+                  <div class="pass-name" id="passName">YOUR NAME</div>
+                  <div class="pass-handle" id="passHandle">@GAMER_TAG</div>
+                </div>
+
+                <div class="pass-specs">
+                  <div>
+                    <span class="pass-micro">AGE GROUP</span>
+                    <strong id="passDivision">CORE · 15–16</strong>
+                  </div>
+                  <div>
+                    <span class="pass-micro">PRIMARY TRACK</span>
+                    <strong id="passTrack">GAME DESIGN &amp; MECHANICS</strong>
+                  </div>
+                </div>
+
+                <div class="pass-bottom">
+                  <div class="pass-id-block">
+                    <span class="pass-micro">CREATOR ID // TEEN GAME JAM</span>
+                    <strong id="passSerial">TGJ-4821</strong>
+                    <span class="pass-fee">PRESS START. CREATE LEGENDS.</span>
+                  </div>
+                  <div class="pass-qr" id="passQr" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Saved Passes Quick Indicator -->
+            <div class="saved-passes-bar" id="savedPassesBar" hidden>
+              <span class="status-dot"></span>
+              <span id="savedPassesText">1 saved badge found in this browser</span>
+              <button type="button" id="viewLastPassBtn" class="text-link">VIEW BADGE</button>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Registration Form -->
+          <div class="register-form-wrap">
+            <form id="registrationForm" class="reg-form" novalidate>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="regFullName">01 // FULL NAME *</label>
+                  <input type="text" id="regFullName" name="fullName" class="form-input" placeholder="e.g. Alex Rivera" autocomplete="name" required />
+                  <span class="field-error" id="errFullName"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="regTag">02 // GAMER / CREATOR TAG *</label>
+                  <input type="text" id="regTag" name="gamerTag" class="form-input" placeholder="e.g. PIXEL_MAGE" maxlength="20" required />
+                  <span class="field-error" id="errTag"></span>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="regEmail">03 // EMAIL ADDRESS *</label>
+                  <input type="email" id="regEmail" name="email" class="form-input" placeholder="you@domain.com" autocomplete="email" required />
+                  <span class="field-error" id="errEmail"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="regPhone">04 // PHONE NUMBER (OPTIONAL)</label>
+                  <input type="tel" id="regPhone" name="phone" class="form-input" placeholder="Optional contact number" autocomplete="tel" />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="regDivision">05 // AGE GROUP *</label>
+                  <select id="regDivision" name="division" class="form-input form-select" required></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="regTrack">06 // PRIMARY TRACK *</label>
+                  <select id="regTrack" name="track" class="form-input form-select" required></select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="regOrg">07 // TEAM, SCHOOL, OR CLUB (OPTIONAL)</label>
+                <input type="text" id="regOrg" name="org" class="form-input" placeholder="e.g. Pixel Crew / School Game Club" />
+              </div>
+
+              <label class="form-check">
+                <input type="checkbox" id="regTerms" required />
+                <span class="check-box" aria-hidden="true"></span>
+                <span class="check-text">I confirm my age group details are accurate for Teen Game Jam registration.</span>
+              </label>
+              <span class="field-error" id="errTerms"></span>
+
+              <div class="form-submit-row">
+                <div class="total-readout">
+                  <span class="total-label">REGISTRATION</span>
+                  <strong class="total-status">INSTANT BADGE</strong>
+                </div>
+                <button type="submit" class="btn-chamfer btn-primary btn-submit magnetic" data-cursor="JOIN">
+                  <span class="btn-label">REGISTER NOW</span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" />
+                  </svg>
+                </button>
+              </div>
+              <p class="form-disclaimer">No backend attached — your registration summary &amp; downloadable SVG creator badge are stored locally inside your browser.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================================================================
+       ARCHITECTURAL FOOTER
+       ================================================================ -->
+  <footer class="site-footer">
+    <div class="footer-watermark" aria-hidden="true">GAMEJAM</div>
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-col footer-brand-col">
+          <div class="brand-mark">
+            <span class="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="26" height="26">
+                <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" fill="none" stroke="#38f0ff" stroke-width="1.8" />
+                <path d="M16 8 L22.5 22 L16 18.6 L9.5 22 Z" fill="#38f0ff" />
+              </svg>
+            </span>
+            <span class="brand-text"><strong>TEEN GAME JAM</strong></span>
+          </div>
+          <p class="footer-desc">
+            Press start. Create legends. An interactive game creation platform empowering young designers, programmers, artists, and storytellers.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <span class="footer-label">NAVIGATION</span>
+          <a href="#home">Home / Landing</a>
+          <a href="#about">About the Event</a>
+          <a href="#age-groups">Age Groups</a>
+          <a href="#events">Event Details</a>
+          <a href="#schedule">Programme &amp; Schedule</a>
+          <a href="#register">Registration</a>
+        </div>
+
+        <div class="footer-col">
+          <span class="footer-label">UPDATES</span>
+          <p class="footer-mini">Get notified when official dates and announcements are released.</p>
+          <form class="newsletter-form" id="newsletterForm">
+            <input type="email" id="newsletterEmail" placeholder="you@domain.com" aria-label="Email for event updates" required />
+            <button type="submit" aria-label="Subscribe">→</button>
+          </form>
+          <span class="newsletter-msg" id="newsletterMsg" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© TEEN GAME JAM. ALL RIGHTS RESERVED.</span>
+        <span class="footer-coords">PRESS START. CREATE LEGENDS.</span>
+        <button type="button" class="back-top-btn magnetic" id="backToTop" data-cursor="TOP">
+          BACK TO TOP ↑
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================================================================
+       TRACK DETAIL DOSSIER MODAL
+       ================================================================ -->
+  <div class="modal-backdrop" id="eventModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-panel">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Close track details">✕</button>
+      <div class="modal-media">
+        <img id="modalImage" src="" alt="" loading="lazy" decoding="async" />
+        <div class="modal-media-overlay"></div>
+        <div class="modal-media-meta">
+          <span class="modal-code" id="modalCode"></span>
+          <span class="modal-prize-badge" id="modalCategoryBadge"></span>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-cat-row">
+          <span id="modalCategory" class="chip-outline"></span>
+        </div>
+        <h3 id="modalTitle" class="modal-title"></h3>
+        <p id="modalSummary" class="modal-summary"></p>
+
+        <div class="modal-specs-grid" id="modalSpecs"></div>
+
+        <div class="modal-section">
+          <h4>WHAT YOU'LL EXPLORE</h4>
+          <ul class="rules-list" id="modalHighlights"></ul>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-chamfer btn-primary" id="modalRegisterBtn">
+            <span class="btn-label">REGISTER NOW</span>
+          </button>
+          <button type="button" class="btn-chamfer btn-ghost" id="modalCloseSecondary">
+            <span class="btn-label">CLOSE DETAILS</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       REGISTRATION CONFIRMATION MODAL
+       ================================================================ -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-hidden="true">
+    <div class="modal-panel modal-confirm">
+      <button type="button" class="modal-close" id="confirmClose" aria-label="Close confirmation">✕</button>
+      <div class="confirm-core">
+        <div class="confirm-badge">
+          <span class="status-dot"></span>
+          <span>REGISTRATION SAVED LOCALLY</span>
+        </div>
+        <h3 id="confirmTitle" class="modal-title">READY TO BUILD, <span id="confirmTag"></span></h3>
+        <p class="confirm-sub">Your Teen Game Jam creator badge has been generated and saved inside this browser.</p>
+
+        <div class="confirm-summary" id="confirmSummary"></div>
+
+        <div class="modal-actions confirm-actions">
+          <button type="button" class="btn-chamfer btn-primary" id="downloadPassBtn">
+            <span class="btn-label">DOWNLOAD SVG BADGE</span>
+          </button>
+          <button type="button" class="btn-chamfer btn-ghost" id="confirmDoneBtn">
+            <span class="btn-label">BACK TO SITE</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Third-Party Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js" defer></script>
+
+  <!-- App Scripts -->
+  <script src="js/data.js" defer></script>
+  <script src="js/three-scene.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
